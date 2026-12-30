@@ -31,14 +31,14 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28),
-                  color: colorScheme.primary,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: Image.asset(
+                  'assets/icon/icon.png',
+                  width: 96,
+                  height: 96,
+                  excludeFromSemantics: true,
                 ),
-                child: Icon(Icons.build, size: 46, color: colorScheme.onPrimary),
               ),
               const SizedBox(height: 24),
               Text('RevisaCar', style: Theme.of(context).textTheme.headlineLarge),
