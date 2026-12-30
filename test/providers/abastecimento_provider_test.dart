@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:revisacar/models/abastecimento.dart';
@@ -15,6 +18,47 @@ class _VeiculoRepositoryQueFalha extends VeiculoRepository {
   Future<Veiculo?> get(String uid, String id, {String? veiculoId}) async {
     throw StateError('permission-denied');
   }
+}
+
+/// Simulates a write the server never acknowledges (offline, blocked token).
+// ignore: subtype_of_sealed_class
+class _UnacknowledgedDoc implements DocumentReference<Map<String, dynamic>> {
+  @override
+  String get id => 'a1';
+
+  @override
+  Future<void> set(Map<String, dynamic> data, [SetOptions? options]) => Completer<void>().future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// ignore: subtype_of_sealed_class
+class _UnacknowledgedCollection implements CollectionReference<Map<String, dynamic>> {
+  @override
+  DocumentReference<Map<String, dynamic>> doc([String? path]) => _UnacknowledgedDoc();
+
+  @override
+  Future<DocumentReference<Map<String, dynamic>>> add(Map<String, dynamic> data) =>
+      Completer<DocumentReference<Map<String, dynamic>>>().future;
+
+  @override
+  Stream<QuerySnapshot<Map<String, dynamic>>> snapshots({
+    bool includeMetadataChanges = false,
+    ListenSource source = ListenSource.defaultSource,
+  }) =>
+      const Stream.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _UnacknowledgedAbastecimentoRepository extends AbastecimentoRepository {
+  _UnacknowledgedAbastecimentoRepository(super.firestore);
+
+  @override
+  CollectionReference<Map<String, dynamic>> collection(String uid, {String? veiculoId}) =>
+      _UnacknowledgedCollection();
 }
 
 Abastecimento _abastecimento({required String veiculoId, required int kmAtual, String id = ''}) =>
@@ -140,5 +184,35 @@ void main() {
 
     final veiculoAtualizado = await veiculoRepository.get('uid1', veiculoId);
     expect(veiculoAtualizado?.kmAtual, 40800);
+  });
+
+  test('adicionar conclui e atualiza o km mesmo sem confirmação do servidor', () async {
+    final firestore = FakeFirebaseFirestore();
+    final veiculoRepository = VeiculoRepository(firestore);
+    final veiculoId = await veiculoRepository.add(
+      'uid1',
+      const Veiculo(
+        id: '',
+        nome: 'HB20',
+        modelo: 'Hyundai HB20',
+        ano: 2020,
+        placa: 'ABC1D23',
+        kmAtual: 40000,
+        tipoVeiculo: TipoVeiculo.carro,
+      ),
+    );
+    final provider = AbastecimentoProvider(
+      repository: _UnacknowledgedAbastecimentoRepository(firestore),
+      veiculoRepository: veiculoRepository,
+      uid: 'uid1',
+    );
+    provider.escutarVeiculo(veiculoId);
+
+    await provider
+        .adicionar(_abastecimento(veiculoId: veiculoId, kmAtual: 40500))
+        .timeout(const Duration(seconds: 5));
+
+    final veiculo = await veiculoRepository.get('uid1', veiculoId);
+    expect(veiculo?.kmAtual, 40500);
   });
 }

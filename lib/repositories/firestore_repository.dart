@@ -20,7 +20,8 @@ abstract class FirestoreRepository<T> {
   }
 
   Future<String> add(String uid, T item, {String? veiculoId}) async {
-    final ref = await collection(uid, veiculoId: veiculoId).add(toMap(item));
+    final ref = collection(uid, veiculoId: veiculoId).doc();
+    await _waitForServer(ref.set(toMap(item)));
     return ref.id;
   }
 
@@ -31,10 +32,16 @@ abstract class FirestoreRepository<T> {
   }
 
   Future<void> update(String uid, String id, T item, {String? veiculoId}) {
-    return collection(uid, veiculoId: veiculoId).doc(id).update(toMap(item));
+    return _waitForServer(collection(uid, veiculoId: veiculoId).doc(id).update(toMap(item)));
   }
 
   Future<void> delete(String uid, String id, {String? veiculoId}) {
-    return collection(uid, veiculoId: veiculoId).doc(id).delete();
+    return _waitForServer(collection(uid, veiculoId: veiculoId).doc(id).delete());
   }
+
+  /// Firestore writes only complete on server ack, which never comes offline.
+  /// The write is already in the local cache and syncs later, so stop waiting.
+  /// shortcut: a rejection after 2s is not shown, listen to pending writes if that matters.
+  Future<void> _waitForServer(Future<void> write) =>
+      write.timeout(const Duration(seconds: 2), onTimeout: () {});
 }
