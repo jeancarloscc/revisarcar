@@ -71,6 +71,7 @@ class ManutencaoProvider extends ChangeNotifier {
         antecedenciaDias: 15,
         intervaloRepeticaoDias: 3,
         ativo: true,
+        criadoEm: DateTime.now(),
       ),
       veiculoId: veiculo.id,
     );

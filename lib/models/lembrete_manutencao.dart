@@ -13,6 +13,10 @@ class LembreteManutencao {
   final bool ativo;
   final DateTime? resolvidoEm;
 
+  /// Start of the date countdown while there is no maintenance on record.
+  /// Null on reminders saved before this field existed.
+  final DateTime? criadoEm;
+
   LembreteManutencao({
     required this.id,
     required this.veiculoId,
@@ -24,6 +28,7 @@ class LembreteManutencao {
     required this.intervaloRepeticaoDias,
     required this.ativo,
     this.resolvidoEm,
+    this.criadoEm,
   }) : assert(intervaloKm != null || intervaloDias != null,
             'LembreteManutencao exige intervaloKm ou intervaloDias');
 
@@ -43,6 +48,7 @@ class LembreteManutencao {
       ativo: data['ativo'] as bool? ?? true,
       resolvidoEm:
           data['resolvidoEm'] == null ? null : parseFirestoreDate(data['resolvidoEm']),
+      criadoEm: data['criadoEm'] == null ? null : parseFirestoreDate(data['criadoEm']),
     );
   }
 
@@ -54,6 +60,7 @@ class LembreteManutencao {
     int? intervaloRepeticaoDias,
     bool? ativo,
     DateTime? resolvidoEm,
+    DateTime? criadoEm,
   }) {
     return LembreteManutencao(
       id: id,
@@ -66,6 +73,7 @@ class LembreteManutencao {
       intervaloRepeticaoDias: intervaloRepeticaoDias ?? this.intervaloRepeticaoDias,
       ativo: ativo ?? this.ativo,
       resolvidoEm: resolvidoEm ?? this.resolvidoEm,
+      criadoEm: criadoEm ?? this.criadoEm,
     );
   }
 
@@ -79,6 +87,7 @@ class LembreteManutencao {
       'intervaloRepeticaoDias': intervaloRepeticaoDias,
       'ativo': ativo,
       'resolvidoEm': resolvidoEm,
+      'criadoEm': criadoEm,
     };
   }
 
@@ -94,9 +103,10 @@ class LembreteManutencao {
       other.antecedenciaDias == antecedenciaDias &&
       other.intervaloRepeticaoDias == intervaloRepeticaoDias &&
       other.ativo == ativo &&
-      other.resolvidoEm == resolvidoEm;
+      other.resolvidoEm == resolvidoEm &&
+      other.criadoEm == criadoEm;
 
   @override
   int get hashCode => Object.hash(id, veiculoId, tipoManutencao, intervaloKm, intervaloDias,
-      antecedenciaKm, antecedenciaDias, intervaloRepeticaoDias, ativo, resolvidoEm);
+      antecedenciaKm, antecedenciaDias, intervaloRepeticaoDias, ativo, resolvidoEm, criadoEm);
 }

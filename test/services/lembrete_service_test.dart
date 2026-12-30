@@ -252,6 +252,17 @@ void main() {
     expect(late.progress, 1);
   });
 
+  test('sem manutenção registrada, o prazo conta a partir da criação do lembrete', () {
+    final result = LembreteService.summarize(
+      lembretes: [_lembrete(intervaloDias: 30).copyWith(criadoEm: DateTime(2026, 12, 1))],
+      manutencoes: const [],
+      kmAtual: 0,
+      hoje: DateTime(2026, 12, 21),
+    );
+
+    expect(result.single.remaining, 'faltam 10 dias');
+  });
+
   test('summarize põe primeiro o que vence antes, mesmo com menos progresso', () {
     LembreteManutencao lembrete(String id, int dias) => LembreteManutencao(
           id: id,

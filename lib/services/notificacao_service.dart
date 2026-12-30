@@ -26,7 +26,7 @@ class NotificacaoService {
   static Future<void> inicializar() async {
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('ic_notification'),
         iOS: DarwinInitializationSettings(),
       ),
     );
@@ -42,6 +42,15 @@ class NotificacaoService {
     return _fila = _fila.then(
       (_) => _sincronizar(uid, veiculos),
       onError: (_) => _sincronizar(uid, veiculos),
+    );
+  }
+
+  /// Entra na mesma fila para que uma sincronização em andamento não reagende
+  /// os avisos da conta que acabou de sair.
+  static Future<void> cancelarTudo() {
+    return _fila = _fila.then(
+      (_) => _plugin.cancelAll(),
+      onError: (_) => _plugin.cancelAll(),
     );
   }
 
@@ -68,13 +77,19 @@ class NotificacaoService {
       final lembretes = await LembreteRepository().getAll(uid, veiculoId: veiculo.id);
       final manutencoes = await ManutencaoRepository().getAll(uid, veiculoId: veiculo.id);
 
-      for (final lembrete in lembretes.where((l) => l.ativo)) {
+      for (var lembrete in lembretes.where((l) => l.ativo)) {
         final referencia =
             LembreteService.manutencaoMaisRecente(manutencoes, lembrete.tipoManutencao);
+        // Lembretes antigos não têm criadoEm; sem gravá-lo, o prazo recomeçaria
+        // a cada sincronização e o aviso nunca chegaria.
+        if (referencia == null && lembrete.criadoEm == null && lembrete.intervaloDias != null) {
+          lembrete = lembrete.copyWith(criadoEm: agora);
+          await LembreteRepository().update(uid, lembrete.id, lembrete, veiculoId: veiculo.id);
+        }
         final meta = LembreteService.calcularProximaMeta(
           lembrete: lembrete,
           kmReferencia: referencia?.kmNaData ?? 0,
-          dataReferencia: referencia?.dataRealizada ?? agora,
+          dataReferencia: referencia?.dataRealizada ?? lembrete.criadoEm ?? agora,
         );
         final titulo = '${lembrete.tipoManutencao.label} - ${veiculo.nome}';
 

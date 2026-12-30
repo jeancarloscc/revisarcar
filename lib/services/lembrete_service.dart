@@ -73,7 +73,7 @@ class LembreteService {
       final meta = calcularProximaMeta(
         lembrete: lembrete,
         kmReferencia: referencia?.kmNaData ?? 0,
-        dataReferencia: referencia?.dataRealizada ?? hoje,
+        dataReferencia: referencia?.dataRealizada ?? lembrete.criadoEm ?? hoje,
       );
       final metaKm = meta.metaKm;
       final metaData = meta.metaData;

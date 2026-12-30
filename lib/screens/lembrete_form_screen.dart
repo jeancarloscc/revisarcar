@@ -112,6 +112,7 @@ class _LembreteFormScreenState extends State<LembreteFormScreen> {
           : int.parse(_intervaloRepeticaoDiasController.text.trim()),
       ativo: _ativo,
       resolvidoEm: widget.lembrete?.resolvidoEm,
+      criadoEm: widget.lembrete?.criadoEm ?? DateTime.now(),
     );
 
     try {

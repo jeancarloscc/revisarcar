@@ -16,6 +16,7 @@ void main() {
         intervaloRepeticaoDias: 3,
         ativo: true,
         resolvidoEm: DateTime(2026, 1, 1),
+        criadoEm: DateTime(2025, 12, 1),
       );
 
       final map = lembrete.toMap();
@@ -54,6 +55,7 @@ void main() {
       final lembrete = LembreteManutencao.fromMap('l3', 'v1', map);
 
       expect(lembrete.resolvidoEm, isNull);
+      expect(lembrete.criadoEm, isNull);
     });
 
     test('copyWith troca só os campos informados', () {
@@ -66,6 +68,7 @@ void main() {
         antecedenciaDias: 15,
         intervaloRepeticaoDias: 3,
         ativo: true,
+        criadoEm: DateTime(2026, 7, 1),
       );
 
       final resolvido = DateTime(2026, 7, 10);
@@ -73,6 +76,7 @@ void main() {
 
       expect(atualizado.resolvidoEm, resolvido);
       expect(atualizado.ativo, lembrete.ativo);
+      expect(atualizado.criadoEm, lembrete.criadoEm);
       expect(atualizado.intervaloKm, lembrete.intervaloKm);
       expect(atualizado.tipoManutencao, lembrete.tipoManutencao);
     });

@@ -1,0 +1,25 @@
+<!-- Silhueta da logo: o Android usa só a transparência do ícone de notificação. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="700"
+    android:viewportHeight="700">
+    <group android:translateX="-164" android:translateY="-189">
+        <path
+            android:pathData="M214 640 Q222 530 320 510 L410 380 Q428 354 462 354 H588 Q622 354 642 380 L722 510 Q806 530 814 640"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="54"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M430 640 H456 L498 500 L544 726 L574 640 H600"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="48"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M256 650 a74 74 0 1 0 148 0 a74 74 0 1 0 -148 0 M624 650 a74 74 0 1 0 148 0 a74 74 0 1 0 -148 0"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="52" />
+    </group>
+</vector>

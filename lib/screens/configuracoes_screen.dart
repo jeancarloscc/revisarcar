@@ -9,6 +9,7 @@ import '../providers/theme_mode_provider.dart';
 import '../providers/veiculo_provider.dart';
 import '../repositories/abastecimento_repository.dart';
 import '../repositories/manutencao_repository.dart';
+import '../services/notificacao_service.dart';
 
 class ConfiguracoesScreen extends StatefulWidget {
   const ConfiguracoesScreen({super.key});
@@ -25,6 +26,7 @@ class _ConfiguracoesScreenState extends State<ConfiguracoesScreen> {
     if (context.mounted) {
       Navigator.of(context).popUntil((route) => route.isFirst);
     }
+    await NotificacaoService.cancelarTudo();
   }
 
   Future<({int manutencoes, int abastecimentos})> _contarRegistros(
