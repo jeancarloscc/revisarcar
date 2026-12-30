@@ -24,7 +24,8 @@ class AbastecimentoFormScreen extends StatefulWidget {
   });
 
   @override
-  State<AbastecimentoFormScreen> createState() => _AbastecimentoFormScreenState();
+  State<AbastecimentoFormScreen> createState() =>
+      _AbastecimentoFormScreenState();
 }
 
 class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
@@ -47,22 +48,33 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
     super.initState();
     final a = widget.abastecimento;
     _data = a?.data ?? DateTime.now();
-    _kmAtualController = TextEditingController(text: a?.kmAtual.toString() ?? '');
+    _kmAtualController = TextEditingController(
+      text: a?.kmAtual.toString() ?? '',
+    );
     _litrosController = TextEditingController(
-      text: a?.litros.toString() ?? widget.litrosInicial?.toStringAsFixed(2) ?? '',
+      text:
+          a?.litros.toString() ??
+          widget.litrosInicial?.toStringAsFixed(2) ??
+          '',
     );
     _valorTotalController = TextEditingController(
-      text: a?.valorTotal.toString() ?? widget.valorTotalInicial?.toStringAsFixed(2) ?? '',
+      text:
+          a?.valorTotal.toString() ??
+          widget.valorTotalInicial?.toStringAsFixed(2) ??
+          '',
     );
     _precoLitroController = TextEditingController();
     final litrosIniciais = a?.litros ?? widget.litrosInicial;
     final valorTotalInicial = a?.valorTotal ?? widget.valorTotalInicial;
-    if (litrosIniciais != null && litrosIniciais > 0 && valorTotalInicial != null) {
-      _precoLitroController.text = (valorTotalInicial / litrosIniciais).toStringAsFixed(2);
+    if (litrosIniciais != null &&
+        litrosIniciais > 0 &&
+        valorTotalInicial != null) {
+      _precoLitroController.text = (valorTotalInicial / litrosIniciais)
+          .toStringAsFixed(2);
       _campoCalculado = _CampoAbastecimento.precoLitro;
     }
     _postoController = TextEditingController(text: a?.posto ?? '');
-    _tanqueCheio = a?.tanqueCheio ?? true;
+    _tanqueCheio = a?.tanqueCheio ?? false;
     _tipoCombustivel = a?.tipoCombustivel ?? TipoCombustivel.gasolina;
   }
 
@@ -107,30 +119,41 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
   }
 
   Widget _rotulo(String texto, {bool calculado = false}) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Row(
-          children: [
-            Flexible(
-              child: Text(
-                texto,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
-              ),
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Row(
+      children: [
+        Flexible(
+          child: Text(
+            texto,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
-            if (calculado) ...[
-              const SizedBox(width: 6),
-              Text(
-                '(calculado)',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
-              ),
-            ],
-          ],
+          ),
         ),
-      );
+        if (calculado) ...[
+          const SizedBox(width: 6),
+          Text(
+            '(calculado)',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
 
   InputDecoration? _decoracaoCampo(_CampoAbastecimento campo) {
     if (_campoCalculado != campo) return null;
-    return InputDecoration(filled: true, fillColor: Theme.of(context).colorScheme.secondary);
+    return InputDecoration(
+      filled: true,
+      fillColor: Theme.of(context).colorScheme.secondary,
+    );
   }
 
   double? _valorDoCampo(_CampoAbastecimento campo) {
@@ -154,16 +177,24 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
     }
   }
 
-  double? _calcularCampo(_CampoAbastecimento campo, {required double? preco, required double? litros, required double? total}) {
+  double? _calcularCampo(
+    _CampoAbastecimento campo, {
+    required double? preco,
+    required double? litros,
+    required double? total,
+  }) {
     switch (campo) {
       case _CampoAbastecimento.precoLitro:
-        if (litros != null && litros > 0 && total != null && total >= 0) return total / litros;
+        if (litros != null && litros > 0 && total != null && total >= 0)
+          return total / litros;
         return null;
       case _CampoAbastecimento.litros:
-        if (preco != null && preco > 0 && total != null && total >= 0) return total / preco;
+        if (preco != null && preco > 0 && total != null && total >= 0)
+          return total / preco;
         return null;
       case _CampoAbastecimento.valorTotal:
-        if (preco != null && preco >= 0 && litros != null && litros >= 0) return preco * litros;
+        if (preco != null && preco >= 0 && litros != null && litros >= 0)
+          return preco * litros;
         return null;
     }
   }
@@ -177,8 +208,12 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
         return;
       }
 
-      final outros = _CampoAbastecimento.values.where((c) => c != campoEditado).toList();
-      var alvo = _campoCalculado != null && outros.contains(_campoCalculado) ? _campoCalculado : null;
+      final outros = _CampoAbastecimento.values
+          .where((c) => c != campoEditado)
+          .toList();
+      var alvo = _campoCalculado != null && outros.contains(_campoCalculado)
+          ? _campoCalculado
+          : null;
       if (alvo == null) {
         final vazios = outros.where((c) => _valorDoCampo(c) == null).toList();
         if (vazios.length == 1) alvo = vazios.first;
@@ -206,7 +241,9 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
   }
 
   Abastecimento? _ultimoExistente(List<Abastecimento> abastecimentos) {
-    final outros = abastecimentos.where((a) => a.id != widget.abastecimento?.id).toList();
+    final outros = abastecimentos
+        .where((a) => a.id != widget.abastecimento?.id)
+        .toList();
     if (outros.isEmpty) return null;
     outros.sort((a, b) => a.kmAtual.compareTo(b.kmAtual));
     return outros.last;
@@ -223,7 +260,9 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
       data: _data,
       kmAtual: int.parse(_kmAtualController.text.trim()),
       litros: double.parse(_litrosController.text.trim().replaceAll(',', '.')),
-      valorTotal: double.parse(_valorTotalController.text.trim().replaceAll(',', '.')),
+      valorTotal: double.parse(
+        _valorTotalController.text.trim().replaceAll(',', '.'),
+      ),
       tanqueCheio: _tanqueCheio,
       posto: posto.isEmpty ? null : posto,
       tipoCombustivel: _tipoCombustivel,
@@ -245,7 +284,9 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
         // única pista visível sem cabo/logcat quando o salvamento falha no device.
         final detalhe = erro is FirebaseException ? ' (${erro.code})' : '';
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Não foi possível salvar$detalhe. Tente novamente.')),
+          SnackBar(
+            content: Text('Não foi possível salvar$detalhe. Tente novamente.'),
+          ),
         );
       }
     }
@@ -253,7 +294,9 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final abastecimentos = context.watch<AbastecimentoProvider>().abastecimentos;
+    final abastecimentos = context
+        .watch<AbastecimentoProvider>()
+        .abastecimentos;
     final ultimoExistente = _ultimoExistente(abastecimentos);
 
     final litros = _valorDoCampo(_CampoAbastecimento.litros);
@@ -261,27 +304,48 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
     final kmDigitado = int.tryParse(_kmAtualController.text.trim());
 
     final avisoKm =
-        ultimoExistente != null && kmDigitado != null && kmDigitado <= ultimoExistente.kmAtual;
+        ultimoExistente != null &&
+        kmDigitado != null &&
+        kmDigitado <= ultimoExistente.kmAtual;
 
-    final corAviso = statusColors(context, StatusLembrete.alertaAntecipado).foreground;
+    final corAviso = statusColors(
+      context,
+      StatusLembrete.alertaAntecipado,
+    ).foreground;
 
     int? distancia;
     double? consumoReal;
-    if (ultimoExistente != null && kmDigitado != null && kmDigitado > ultimoExistente.kmAtual) {
+    if (ultimoExistente != null &&
+        kmDigitado != null &&
+        kmDigitado > ultimoExistente.kmAtual) {
       distancia = kmDigitado - ultimoExistente.kmAtual;
-      if (_tanqueCheio && ultimoExistente.tanqueCheio && litros != null && litros > 0) {
+      if (_tanqueCheio &&
+          ultimoExistente.tanqueCheio &&
+          litros != null &&
+          litros > 0) {
         consumoReal = distancia / litros;
       }
     }
 
-    final podeSalvar = litros != null && litros > 0 && valorTotal != null && kmDigitado != null;
+    final podeSalvar =
+        litros != null &&
+        litros > 0 &&
+        valorTotal != null &&
+        kmDigitado != null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_editando ? 'Editar abastecimento' : 'Novo abastecimento')),
+      appBar: AppBar(
+        title: Text(_editando ? 'Editar abastecimento' : 'Novo abastecimento'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            16 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             _rotulo('Combustível'),
             Wrap(
@@ -297,7 +361,9 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
                   selectedColor: Theme.of(context).colorScheme.primary,
                   labelStyle: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: selecionado ? Theme.of(context).colorScheme.onPrimary : null,
+                    color: selecionado
+                        ? Theme.of(context).colorScheme.onPrimary
+                        : null,
                   ),
                   side: BorderSide(
                     color: selecionado
@@ -341,38 +407,63 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  Icon(Icons.route, size: 16, color: Theme.of(context).colorScheme.primary),
+                  Icon(
+                    Icons.route,
+                    size: 16,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'Distância percorrida: ${formatKm(distancia)}',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                 ],
               ),
             ],
             const SizedBox(height: 12),
-            _rotulo('Preço por litro (R\$)', calculado: _campoCalculado == _CampoAbastecimento.precoLitro),
+            _rotulo(
+              'Preço por litro (R\$)',
+              calculado: _campoCalculado == _CampoAbastecimento.precoLitro,
+            ),
             TextFormField(
               controller: _precoLitroController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: _decoracaoCampo(_CampoAbastecimento.precoLitro),
-              onChanged: (_) => _aoEditarCampoFuel(_CampoAbastecimento.precoLitro),
+              onChanged: (_) =>
+                  _aoEditarCampoFuel(_CampoAbastecimento.precoLitro),
             ),
             const SizedBox(height: 12),
-            _rotulo('Litros', calculado: _campoCalculado == _CampoAbastecimento.litros),
+            _rotulo(
+              'Litros',
+              calculado: _campoCalculado == _CampoAbastecimento.litros,
+            ),
             TextFormField(
               controller: _litrosController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: _decoracaoCampo(_CampoAbastecimento.litros),
               onChanged: (_) => _aoEditarCampoFuel(_CampoAbastecimento.litros),
             ),
             const SizedBox(height: 12),
-            _rotulo('Valor total (R\$)', calculado: _campoCalculado == _CampoAbastecimento.valorTotal),
+            _rotulo(
+              'Valor total (R\$)',
+              calculado: _campoCalculado == _CampoAbastecimento.valorTotal,
+            ),
             TextFormField(
               controller: _valorTotalController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: _decoracaoCampo(_CampoAbastecimento.valorTotal),
-              onChanged: (_) => _aoEditarCampoFuel(_CampoAbastecimento.valorTotal),
+              onChanged: (_) =>
+                  _aoEditarCampoFuel(_CampoAbastecimento.valorTotal),
             ),
             const SizedBox(height: 12),
             _rotulo('Posto (opcional)'),
@@ -397,9 +488,16 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.speed, size: 16, color: Theme.of(context).colorScheme.primary),
+                        Icon(
+                          Icons.speed,
+                          size: 16,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                         const SizedBox(width: 8),
-                        const Text('Consumo médio', style: TextStyle(fontWeight: FontWeight.w600)),
+                        const Text(
+                          'Consumo médio',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
                       ],
                     ),
                     Text(
