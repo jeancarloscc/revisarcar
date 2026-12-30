@@ -93,8 +93,8 @@ class _VeiculoFormScreenState extends State<VeiculoFormScreen> {
   Widget _rotulo(String texto) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
-          texto.toUpperCase(),
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.grey.shade600),
+          texto,
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       );
 
@@ -160,7 +160,7 @@ class _VeiculoFormScreenState extends State<VeiculoFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
           children: [
             _rotulo('Nome'),
             TextFormField(controller: _nomeController, validator: _obrigatorio),
@@ -211,7 +211,7 @@ class _VeiculoFormScreenState extends State<VeiculoFormScreen> {
             _rotulo('Intervalos de manutenção'),
             Text(
               'Usado para criar lembretes automáticos.',
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 8),
             for (final tipo in _tiposComIntervalo)
@@ -223,15 +223,15 @@ class _VeiculoFormScreenState extends State<VeiculoFormScreen> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: tipo.cor.withValues(alpha: 0.12),
+                      color: Theme.of(context).colorScheme.secondary,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(tipo.icon, size: 18, color: tipo.cor),
+                    child: Icon(tipo.icon, size: 18, color: Theme.of(context).colorScheme.primary),
                   ),
                   title: Text(tipo.label, style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(
                     _resumoIntervalo(tipo),
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                   children: [
                     Padding(
@@ -306,18 +306,18 @@ class _BotaoTipoVeiculo extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: selecionado ? colorScheme.primary : Colors.grey.shade300, width: selecionado ? 2 : 1),
+          border: Border.all(color: selecionado ? colorScheme.primary : colorScheme.outline, width: selecionado ? 2 : 1),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icone, size: 20, color: selecionado ? colorScheme.primary : Colors.grey.shade600),
+            Icon(icone, size: 20, color: selecionado ? colorScheme.primary : colorScheme.onSurfaceVariant),
             const SizedBox(width: 8),
             Text(
               rotulo,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: selecionado ? colorScheme.primary : Colors.grey.shade600,
+                color: selecionado ? colorScheme.primary : colorScheme.onSurfaceVariant,
               ),
             ),
           ],

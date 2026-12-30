@@ -48,8 +48,8 @@ class _ConfiguracoesScreenState extends State<ConfiguracoesScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          titulo.toUpperCase(),
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.grey.shade600),
+          titulo,
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 8),
         Card(child: conteudo),
@@ -76,7 +76,7 @@ class _ConfiguracoesScreenState extends State<ConfiguracoesScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Configurações')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
         children: [
           Card(
             child: Padding(
@@ -95,7 +95,7 @@ class _ConfiguracoesScreenState extends State<ConfiguracoesScreen> {
                       children: [
                         Text(user?.displayName ?? 'Usuário',
                             style: const TextStyle(fontWeight: FontWeight.bold)),
-                        Text(user?.email ?? '', style: TextStyle(color: Colors.grey.shade600)),
+                        Text(user?.email ?? '', style: TextStyle(color: colorScheme.onSurfaceVariant)),
                       ],
                     ),
                   ),
@@ -163,12 +163,12 @@ class _ConfiguracoesScreenState extends State<ConfiguracoesScreen> {
                   children: [
                     ListTile(
                       title: const Text('Versão'),
-                      trailing: Text(versao, style: TextStyle(color: Colors.grey.shade600)),
+                      trailing: Text(versao, style: TextStyle(color: colorScheme.onSurfaceVariant)),
                     ),
                     const Divider(height: 1),
-                    const ListTile(
-                      title: Text('Sincronização'),
-                      trailing: Text('Automática', style: TextStyle(color: Colors.grey)),
+                    ListTile(
+                      title: const Text('Sincronização'),
+                      trailing: Text('Automática', style: TextStyle(color: colorScheme.onSurfaceVariant)),
                     ),
                   ],
                 );

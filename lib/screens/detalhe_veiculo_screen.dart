@@ -13,13 +13,18 @@ import '../repositories/checklist_repository.dart';
 import '../repositories/lembrete_repository.dart';
 import '../repositories/manutencao_repository.dart';
 import '../repositories/veiculo_repository.dart';
-import '../services/lembrete_service.dart';
 import '../services/notificacao_service.dart';
 import '../widgets/abastecimento_tab.dart';
 import '../widgets/checklist_tab.dart';
 import '../widgets/lembrete_tab.dart';
+import '../utils/formatters.dart';
 import '../widgets/manutencao_tab.dart';
-import 'veiculo_form_screen.dart';
+import '../widgets/summary_tab.dart';
+import 'abastecimento_form_screen.dart';
+import 'configuracoes_screen.dart';
+import 'lembrete_form_screen.dart';
+import 'manutencao_form_screen.dart';
+import 'veiculo_list_screen.dart';
 
 class DetalheVeiculoScreen extends StatefulWidget {
   final Veiculo veiculo;
@@ -33,6 +38,90 @@ class DetalheVeiculoScreen extends StatefulWidget {
 class _DetalheVeiculoScreenState extends State<DetalheVeiculoScreen> {
   int _selectedIndex = 0;
 
+  void _openTab(int index) => setState(() => _selectedIndex = index);
+
+  void _push(Widget screen) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+
+  // The form opens in another route, outside this screen's providers.
+  void _openForm<P extends ChangeNotifier>(BuildContext context, Widget form) =>
+      _push(ChangeNotifierProvider<P>.value(value: context.read<P>(), child: form));
+
+  void _addFuel(BuildContext context) =>
+      _openForm<AbastecimentoProvider>(context, const AbastecimentoFormScreen());
+
+  void _addMaintenance(BuildContext context) =>
+      _openForm<ManutencaoProvider>(context, const ManutencaoFormScreen());
+
+  Widget _header(BuildContext context, Veiculo veiculo) {
+    final textTheme = Theme.of(context).textTheme;
+    final (String, VoidCallback)? action = switch (_selectedIndex) {
+      1 => ('Registrar', () => _addMaintenance(context)),
+      2 => ('Registrar', () => _addFuel(context)),
+      3 => ('Lembrete', () => _openForm<LembreteProvider>(context, const LembreteFormScreen())),
+      4 => ('Item', () => addChecklistItem(context, veiculo.id)),
+      _ => null,
+    };
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Tooltip(
+                message: 'Trocar de veículo',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => _push(const VeiculoListScreen()),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            veiculo.nome,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.titleMedium?.copyWith(fontSize: 18),
+                          ),
+                        ),
+                        const Icon(Icons.expand_more),
+                        if (action != null)
+                          Text(
+                            formatKm(veiculo.kmAtual),
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (action == null)
+            IconButton(
+              tooltip: 'Configurações',
+              icon: const Icon(Icons.tune),
+              onPressed: () => _push(const ConfiguracoesScreen()),
+            )
+          else
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.fromLTRB(12, 10, 16, 10),
+              ),
+              onPressed: action.$2,
+              icon: const Icon(Icons.add, size: 20),
+              label: Text(action.$1),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final veiculoProvider = context.watch<VeiculoProvider>();
@@ -41,7 +130,6 @@ class _DetalheVeiculoScreenState extends State<DetalheVeiculoScreen> {
       orElse: () => widget.veiculo,
     );
     final uid = veiculoProvider.uid;
-    final colorScheme = Theme.of(context).colorScheme;
     // Manutenções e lembretes mudam as metas, então as notificações são refeitas.
     void sincronizarNotificacoes() =>
         NotificacaoService.sincronizar(uid, veiculoProvider.veiculos);
@@ -82,174 +170,132 @@ class _DetalheVeiculoScreenState extends State<DetalheVeiculoScreen> {
         ),
       ],
       child: Builder(builder: (context) {
-        final manutencoes = context.watch<ManutencaoProvider>().manutencoes;
-        final lembretes = context.watch<LembreteProvider>().lembretes.where((l) => l.ativo);
-        final hoje = DateTime.now();
-        var vencidos = 0;
-        var alertas = 0;
-        for (final lembrete in lembretes) {
-          final referencia =
-              LembreteService.manutencaoMaisRecente(manutencoes, lembrete.tipoManutencao);
-          final meta = LembreteService.calcularProximaMeta(
-            lembrete: lembrete,
-            kmReferencia: referencia?.kmNaData ?? 0,
-            dataReferencia: referencia?.dataRealizada ?? hoje,
-          );
-          final status = LembreteService.calcularStatus(
-            lembrete: lembrete,
-            meta: meta,
-            kmAtual: veiculoAtual.kmAtual,
-            hoje: hoje,
-          );
-          if (status == StatusLembrete.vencido) vencidos++;
-          if (status == StatusLembrete.alertaAntecipado) alertas++;
-        }
-        final isMoto = veiculoAtual.tipoVeiculo == TipoVeiculo.moto;
-        final corGradiente = isMoto ? colorScheme.error : colorScheme.primary;
-
         return Scaffold(
-          appBar: AppBar(
-            title: Text(veiculoAtual.nome),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.edit),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => VeiculoFormScreen(veiculo: veiculoAtual)),
-                ),
-              ),
-            ],
-          ),
-          body: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [corGradiente.withValues(alpha: 0.85), corGradiente],
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          extendBody: true,
+          body: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                _header(context, veiculoAtual),
+                Expanded(
+                  child: IndexedStack(
+                    index: _selectedIndex,
                     children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Icon(
-                          isMoto ? Icons.two_wheeler : Icons.directions_car,
-                          size: 32,
-                          color: Colors.white,
-                        ),
+                      SummaryTab(
+                        kmAtual: veiculoAtual.kmAtual,
+                        onAddFuel: () => _addFuel(context),
+                        onAddMaintenance: () => _addMaintenance(context),
+                        onOpenFuel: () => _openTab(2),
+                        onOpenReminders: () => _openTab(3),
+                        onOpenChecklist: () => _openTab(4),
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              veiculoAtual.modelo,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.copyWith(color: Colors.white),
-                            ),
-                            Text(
-                              '${veiculoAtual.ano} · ${veiculoAtual.placa}',
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
-                            ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 4,
-                              children: [
-                                _PillHero(
-                                  icon: Icons.speed,
-                                  texto: '${veiculoAtual.kmAtual} km',
-                                ),
-                                if (vencidos > 0)
-                                  _PillHero(
-                                    icon: Icons.warning_amber,
-                                    texto: '$vencidos vencido${vencidos > 1 ? 's' : ''}',
-                                    fundo: Colors.red.withValues(alpha: 0.3),
-                                  ),
-                                if (alertas > 0)
-                                  _PillHero(
-                                    icon: Icons.warning_amber,
-                                    texto: '$alertas em alerta',
-                                    fundo: Colors.orange.withValues(alpha: 0.3),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                      const ManutencaoTab(),
+                      const AbastecimentoTab(),
+                      LembreteTab(kmAtual: veiculoAtual.kmAtual),
+                      ChecklistTab(veiculoId: widget.veiculo.id),
                     ],
                   ),
                 ),
-              ),
-              Expanded(
-                child: IndexedStack(
-                  index: _selectedIndex,
-                  children: [
-                    ManutencaoTab(kmAtual: veiculoAtual.kmAtual),
-                    const AbastecimentoTab(),
-                    LembreteTab(kmAtual: veiculoAtual.kmAtual),
-                    ChecklistTab(veiculoId: widget.veiculo.id),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-            labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.build), label: 'Manutenções'),
-              NavigationDestination(icon: Icon(Icons.local_gas_station), label: 'Abastecimentos'),
-              NavigationDestination(icon: Icon(Icons.notifications), label: 'Lembretes'),
-              NavigationDestination(icon: Icon(Icons.checklist), label: 'Checklist'),
-            ],
-          ),
+          bottomNavigationBar: _FloatingNavBar(selectedIndex: _selectedIndex, onSelected: _openTab),
         );
       }),
     );
   }
 }
 
-class _PillHero extends StatelessWidget {
-  final IconData icon;
-  final String texto;
-  final Color? fundo;
+class _FloatingNavBar extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
 
-  const _PillHero({required this.icon, required this.texto, this.fundo});
+  const _FloatingNavBar({required this.selectedIndex, required this.onSelected});
+
+  static const _tabs = [
+    (Icons.speed, 'Resumo'),
+    (Icons.build_outlined, 'Manutenções'),
+    (Icons.local_gas_station_outlined, 'Abastecimentos'),
+    (Icons.notifications_outlined, 'Lembretes'),
+    (Icons.checklist, 'Checklist'),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: fundo ?? Colors.white.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: Colors.white),
-          const SizedBox(width: 4),
-          Text(
-            texto,
-            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+    final colorScheme = Theme.of(context).colorScheme;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+        child: Material(
+          color: colorScheme.surface,
+          elevation: 8,
+          shadowColor: Colors.black54,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(26),
+            side: BorderSide(color: colorScheme.outlineVariant),
           ),
-        ],
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final (index, (icon, label)) in _tabs.indexed)
+                  if (index == selectedIndex)
+                    Flexible(child: _tab(context, index, icon, label))
+                  else
+                    _tab(context, index, icon, label),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(BuildContext context, int index, IconData icon, String label) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final selected = index == selectedIndex;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Tooltip(
+        message: label,
+        child: Material(
+          color: selected ? colorScheme.primary : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => onSelected(index),
+            child: Container(
+              height: 50,
+              constraints: const BoxConstraints(minWidth: 46),
+              padding: EdgeInsets.symmetric(horizontal: selected ? 14 : 0),
+              alignment: selected ? null : Alignment.center,
+              width: selected ? null : 46,
+              child: selected
+                  // Shrinks long labels instead of overflowing on narrow phones.
+                  ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        children: [
+                          Icon(icon, color: colorScheme.onPrimary),
+                          const SizedBox(width: 8),
+                          Text(
+                            label,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(color: colorScheme.onPrimary, fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                    )
+                  : Icon(icon, color: colorScheme.onSurfaceVariant),
+            ),
+          ),
+        ),
       ),
     );
   }

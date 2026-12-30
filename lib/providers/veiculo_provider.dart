@@ -15,6 +15,7 @@ class VeiculoProvider extends ChangeNotifier {
 
   List<Veiculo> _veiculos = [];
   String? _veiculoAtivoId;
+  bool _loading = true;
   StreamSubscription<List<Veiculo>>? _subscription;
 
   VeiculoProvider({
@@ -24,10 +25,20 @@ class VeiculoProvider extends ChangeNotifier {
   })  : _repository = repository,
         _prefs = prefs {
     _veiculoAtivoId = _prefs.getString(_activeVeiculoIdKey);
-    _subscription = _repository.watchAll(uid).listen(_onVeiculosChanged);
+    _subscription = _repository.watchAll(uid).listen(
+      _onVeiculosChanged,
+      // Without this a denied read would keep the loading screen forever.
+      onError: (Object error) {
+        debugPrint('Failed to load vehicles: $error');
+        _loading = false;
+        notifyListeners();
+      },
+    );
   }
 
   List<Veiculo> get veiculos => _veiculos;
+
+  bool get loading => _loading;
 
   Veiculo? get veiculoAtivo {
     for (final v in _veiculos) {
@@ -38,6 +49,7 @@ class VeiculoProvider extends ChangeNotifier {
 
   void _onVeiculosChanged(List<Veiculo> veiculos) {
     _veiculos = veiculos;
+    _loading = false;
     final aindaExiste = _veiculos.any((v) => v.id == _veiculoAtivoId);
     if (_veiculoAtivoId == null || !aindaExiste) {
       _veiculoAtivoId = _veiculos.isNotEmpty ? _veiculos.first.id : null;

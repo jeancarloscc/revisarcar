@@ -82,8 +82,8 @@ class _LembreteFormScreenState extends State<LembreteFormScreen> {
   Widget _rotulo(String texto) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
-          texto.toUpperCase(),
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.grey.shade600),
+          texto,
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       );
 
@@ -139,7 +139,7 @@ class _LembreteFormScreenState extends State<LembreteFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
           children: [
             _rotulo('Tipo de manutenção'),
             DropdownButtonFormField<TipoManutencao>(
@@ -150,7 +150,7 @@ class _LembreteFormScreenState extends State<LembreteFormScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(t.icon, size: 16, color: t.cor),
+                            Icon(t.icon, size: 16, color: Theme.of(context).colorScheme.primary),
                             const SizedBox(width: 8),
                             Text(t.label),
                           ],

@@ -82,13 +82,13 @@ void main() {
     await tester.pumpWidget(_wrap(lembreteEmDia));
 
     expect(find.text('Em dia'), findsOneWidget);
-    expect(find.text('Marcar como feito'), findsOneWidget);
+    expect(find.byTooltip('Marcar como feito'), findsOneWidget);
   });
 
-  testWidgets('mostra chip de intervalo quando intervaloKm não é nulo', (tester) async {
+  testWidgets('mostra quanto falta e a meta em km', (tester) async {
     await tester.pumpWidget(_wrap(lembreteEmDia));
 
-    expect(find.text('cada 10000 km'), findsOneWidget);
+    expect(find.text('faltam 9.000 km\nMeta: 10.000 km'), findsOneWidget);
   });
 
   testWidgets('toque no card fora do botão navega para LembreteFormScreen', (tester) async {

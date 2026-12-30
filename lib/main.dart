@@ -11,6 +11,7 @@ import 'providers/auth_provider.dart';
 import 'providers/theme_mode_provider.dart';
 import 'providers/veiculo_provider.dart';
 import 'repositories/veiculo_repository.dart';
+import 'screens/detalhe_veiculo_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/veiculo_list_screen.dart';
 import 'services/notificacao_service.dart';
@@ -85,11 +86,27 @@ class RevisaCarApp extends StatelessWidget {
               localizationsDelegates: _localizationsDelegates,
               supportedLocales: _supportedLocales,
               locale: const Locale('pt', 'BR'),
-              home: const VeiculoListScreen(),
+              home: const _HomeScreen(),
             ),
           );
         },
       ),
     );
+  }
+}
+
+/// Opens on the last used vehicle, or on the list when there is none.
+class _HomeScreen extends StatelessWidget {
+  const _HomeScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<VeiculoProvider>();
+    if (provider.loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final veiculo = provider.veiculoAtivo;
+    if (veiculo == null) return const VeiculoListScreen();
+    return DetalheVeiculoScreen(key: ValueKey(veiculo.id), veiculo: veiculo);
   }
 }

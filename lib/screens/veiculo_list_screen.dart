@@ -9,7 +9,6 @@ import '../services/lembrete_service.dart';
 import '../widgets/veiculo_card.dart';
 import 'calculadora_combustivel_screen.dart';
 import 'configuracoes_screen.dart';
-import 'detalhe_veiculo_screen.dart';
 import 'veiculo_form_screen.dart';
 
 class VeiculoListScreen extends StatelessWidget {
@@ -53,27 +52,17 @@ class VeiculoListScreen extends StatelessWidget {
   Future<({int vencidos, int alertas})> _calcularResumoAlerta(String uid, Veiculo veiculo) async {
     final lembretes = await LembreteRepository().getAll(uid, veiculoId: veiculo.id);
     final manutencoes = await ManutencaoRepository().getAll(uid, veiculoId: veiculo.id);
-    final hoje = DateTime.now();
-    var vencidos = 0;
-    var alertas = 0;
-    for (final lembrete in lembretes.where((l) => l.ativo)) {
-      final referencia =
-          LembreteService.manutencaoMaisRecente(manutencoes, lembrete.tipoManutencao);
-      final meta = LembreteService.calcularProximaMeta(
-        lembrete: lembrete,
-        kmReferencia: referencia?.kmNaData ?? 0,
-        dataReferencia: referencia?.dataRealizada ?? hoje,
-      );
-      final status = LembreteService.calcularStatus(
-        lembrete: lembrete,
-        meta: meta,
-        kmAtual: veiculo.kmAtual,
-        hoje: hoje,
-      );
-      if (status == StatusLembrete.vencido) vencidos++;
-      if (status == StatusLembrete.alertaAntecipado) alertas++;
-    }
-    return (vencidos: vencidos, alertas: alertas);
+    final summaries = LembreteService.summarize(
+      lembretes: lembretes.where((l) => l.ativo),
+      manutencoes: manutencoes,
+      kmAtual: veiculo.kmAtual,
+      hoje: DateTime.now(),
+    );
+    int count(StatusLembrete status) => summaries.where((s) => s.status == status).length;
+    return (
+      vencidos: count(StatusLembrete.vencido),
+      alertas: count(StatusLembrete.alertaAntecipado),
+    );
   }
 
   @override
@@ -87,13 +76,15 @@ class VeiculoListScreen extends StatelessWidget {
         title: Text('Meus veículos', style: Theme.of(context).textTheme.headlineMedium),
         actions: [
           IconButton(
-            icon: const Icon(Icons.local_gas_station),
+            tooltip: 'Calculadora de combustível',
+            icon: const Icon(Icons.calculate_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const CalculadoraCombustivelScreen()),
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.settings),
+            tooltip: 'Configurações',
+            icon: const Icon(Icons.tune),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const ConfiguracoesScreen()),
             ),
@@ -103,11 +94,13 @@ class VeiculoListScreen extends StatelessWidget {
       body: veiculos.isEmpty
           ? const Center(
               child: Text(
-                'Nenhum veículo cadastrado.\nToque em + para adicionar o primeiro.',
+                'Nenhum veículo cadastrado.\nToque em Adicionar veículo para começar.',
                 textAlign: TextAlign.center,
               ),
             )
-          : ListView.builder(
+          : ListView.separated(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
+              separatorBuilder: (_, _) => const SizedBox(height: 14),
               itemCount: veiculos.length,
               itemBuilder: (context, index) {
                 final veiculo = veiculos[index];
@@ -118,8 +111,14 @@ class VeiculoListScreen extends StatelessWidget {
                     return VeiculoCard(
                       veiculo: veiculo,
                       resumoAlerta: snapshot.data,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => DetalheVeiculoScreen(veiculo: veiculo)),
+                      ativo: veiculo.id == veiculoProvider.veiculoAtivo?.id,
+                      // The first route always shows the selected vehicle.
+                      onTap: () {
+                        veiculoProvider.selecionarVeiculo(veiculo.id);
+                        Navigator.of(context).popUntil((route) => route.isFirst);
+                      },
+                      onEditar: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => VeiculoFormScreen(veiculo: veiculo)),
                       ),
                       onExcluir: () => _confirmarExclusao(context, veiculo.id, veiculo.nome),
                     );
@@ -127,11 +126,12 @@ class VeiculoListScreen extends StatelessWidget {
                 );
               },
             ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const VeiculoFormScreen()),
         ),
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text('Adicionar veículo'),
       ),
     );
   }

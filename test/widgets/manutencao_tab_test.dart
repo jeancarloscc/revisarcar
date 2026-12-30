@@ -77,15 +77,12 @@ void main() {
         ],
         child: MaterialApp(
           theme: appThemeLight,
-          home: const Scaffold(body: ManutencaoTab(kmAtual: 42000)),
+          home: const Scaffold(body: ManutencaoTab()),
         ),
       ),
     );
 
-    expect(find.text('R\$ 180.00'), findsOneWidget);
+    expect(find.descendant(of: find.byType(ListTile), matching: find.text('R\$ 180,00')), findsOneWidget);
     expect(find.text('Auto Center Souza'), findsOneWidget);
-
-    final custoText = tester.widget<Text>(find.text('R\$ 180.00'));
-    expect(custoText.style?.fontWeight, FontWeight.w800);
   });
 }

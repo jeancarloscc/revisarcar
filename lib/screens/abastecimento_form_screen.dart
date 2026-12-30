@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 
 import '../models/abastecimento.dart';
 import '../providers/abastecimento_provider.dart';
+import '../services/lembrete_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/formatters.dart';
 import '../utils/tipo_combustivel_labels.dart';
 
 enum _CampoAbastecimento { precoLitro, litros, valorTotal }
@@ -110,16 +112,16 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
           children: [
             Flexible(
               child: Text(
-                texto.toUpperCase(),
+                texto,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.grey.shade600),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ),
             if (calculado) ...[
               const SizedBox(width: 6),
-              const Text(
+              Text(
                 '(calculado)',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: kAccentColor),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
               ),
             ],
           ],
@@ -128,7 +130,7 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
 
   InputDecoration? _decoracaoCampo(_CampoAbastecimento campo) {
     if (_campoCalculado != campo) return null;
-    return InputDecoration(filled: true, fillColor: kAccentColor.withValues(alpha: 0.08));
+    return InputDecoration(filled: true, fillColor: Theme.of(context).colorScheme.secondary);
   }
 
   double? _valorDoCampo(_CampoAbastecimento campo) {
@@ -261,6 +263,8 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
     final avisoKm =
         ultimoExistente != null && kmDigitado != null && kmDigitado <= ultimoExistente.kmAtual;
 
+    final corAviso = statusColors(context, StatusLembrete.alertaAntecipado).foreground;
+
     int? distancia;
     double? consumoReal;
     if (ultimoExistente != null && kmDigitado != null && kmDigitado > ultimoExistente.kmAtual) {
@@ -277,7 +281,7 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
           children: [
             _rotulo('Combustível'),
             Wrap(
@@ -289,14 +293,16 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
                   label: Text(tipo.label),
                   selected: selecionado,
                   onSelected: (_) => setState(() => _tipoCombustivel = tipo),
-                  selectedColor: kAccentColor.withValues(alpha: 0.2),
+                  showCheckmark: false,
+                  selectedColor: Theme.of(context).colorScheme.primary,
                   labelStyle: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: selecionado ? kAccentColor : null,
+                    color: selecionado ? Theme.of(context).colorScheme.onPrimary : null,
                   ),
                   side: BorderSide(
-                    color: selecionado ? kAccentColor : Colors.grey.shade300,
-                    width: selecionado ? 2 : 1,
+                    color: selecionado
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.outline,
                   ),
                 );
               }).toList(),
@@ -321,12 +327,12 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, size: 14, color: kStatusAlertaTexto),
+                  Icon(Icons.warning_amber_rounded, size: 16, color: corAviso),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Km menor ou igual ao último registro (${ultimoExistente.kmAtual} km).',
-                      style: const TextStyle(fontSize: 12, color: kStatusAlertaTexto),
+                      'Km menor ou igual ao último registro (${formatKm(ultimoExistente.kmAtual)}).',
+                      style: TextStyle(fontSize: 13, color: corAviso),
                     ),
                   ),
                 ],
@@ -335,11 +341,11 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const Icon(Icons.route, size: 14, color: kAccentColor),
+                  Icon(Icons.route, size: 16, color: Theme.of(context).colorScheme.primary),
                   const SizedBox(width: 6),
                   Text(
-                    'Distância percorrida: $distancia km',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: kAccentColor),
+                    'Distância percorrida: ${formatKm(distancia)}',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
                   ),
                 ],
               ),
@@ -391,13 +397,13 @@ class _AbastecimentoFormScreenState extends State<AbastecimentoFormScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.speed, size: 16, color: kAccentColor),
+                        Icon(Icons.speed, size: 16, color: Theme.of(context).colorScheme.primary),
                         const SizedBox(width: 8),
                         const Text('Consumo médio', style: TextStyle(fontWeight: FontWeight.w600)),
                       ],
                     ),
                     Text(
-                      '${consumoReal.toStringAsFixed(1)} km/L',
+                      '${formatNumber(consumoReal, decimals: 1)} km/L',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ],

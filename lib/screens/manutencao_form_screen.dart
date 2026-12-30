@@ -108,8 +108,8 @@ class _ManutencaoFormScreenState extends State<ManutencaoFormScreen> {
   Widget _rotulo(String texto) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
-          texto.toUpperCase(),
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.grey.shade600),
+          texto,
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       );
 
@@ -154,12 +154,13 @@ class _ManutencaoFormScreenState extends State<ManutencaoFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(_editando ? 'Editar manutenção' : 'Nova manutenção')),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
           children: [
             _rotulo('Tipo'),
             GridView.count(
@@ -179,10 +180,10 @@ class _ManutencaoFormScreenState extends State<ManutencaoFormScreen> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: selecionado ? tipo.cor : Colors.grey.shade300,
+                        color: selecionado ? colorScheme.primary : colorScheme.outline,
                         width: selecionado ? 2 : 1,
                       ),
-                      color: selecionado ? tipo.cor.withValues(alpha: 0.08) : null,
+                      color: selecionado ? colorScheme.secondary : colorScheme.surface,
                     ),
                     child: Row(
                       children: [
@@ -190,16 +191,16 @@ class _ManutencaoFormScreenState extends State<ManutencaoFormScreen> {
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: tipo.cor.withValues(alpha: 0.15),
+                            color: colorScheme.primary.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(tipo.icon, size: 16, color: tipo.cor),
+                          child: Icon(tipo.icon, size: 16, color: colorScheme.primary),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             tipo.label,
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),

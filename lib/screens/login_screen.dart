@@ -36,18 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 height: 96,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(28),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [colorScheme.primary.withValues(alpha: 0.85), colorScheme.primary],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colorScheme.primary.withValues(alpha: 0.3),
-                      blurRadius: 24,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
+                  color: colorScheme.primary,
                 ),
                 child: Icon(Icons.build, size: 46, color: colorScheme.onPrimary),
               ),
@@ -69,9 +58,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.error_outline, size: 18, color: colorScheme.error),
+                      Icon(Icons.error_outline, size: 18, color: colorScheme.onErrorContainer),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(erro, style: TextStyle(color: colorScheme.error))),
+                      Expanded(child: Text(erro, style: TextStyle(color: colorScheme.onErrorContainer))),
                     ],
                   ),
                 ),

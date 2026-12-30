@@ -1,5 +1,6 @@
 import '../models/lembrete_manutencao.dart';
 import '../models/manutencao.dart';
+import '../utils/formatters.dart';
 
 class MetaLembrete {
   final int? metaKm;
@@ -9,7 +10,20 @@ class MetaLembrete {
 
 enum StatusLembrete { emDia, alertaAntecipado, vencido }
 
+/// A reminder ready to display: [progress] goes from 0 (just done) to 1 (due).
+typedef ReminderSummary = ({
+  LembreteManutencao lembrete,
+  StatusLembrete status,
+  double progress,
+  double estimatedDays,
+  String remaining,
+  String target,
+});
+
 class LembreteService {
+  // shortcut: fixed average to compare km with dates, use the vehicle's own pace if order looks off.
+  static const _kmPerDay = 40;
+
   static MetaLembrete calcularProximaMeta({
     required LembreteManutencao lembrete,
     required int kmReferencia,
@@ -45,6 +59,70 @@ class LembreteService {
     if (alertaPorKm || alertaPorData) return StatusLembrete.alertaAntecipado;
 
     return StatusLembrete.emDia;
+  }
+
+  /// Summarizes the reminders, most urgent first.
+  static List<ReminderSummary> summarize({
+    required Iterable<LembreteManutencao> lembretes,
+    required List<Manutencao> manutencoes,
+    required int kmAtual,
+    required DateTime hoje,
+  }) {
+    final summaries = lembretes.map((lembrete) {
+      final referencia = manutencaoMaisRecente(manutencoes, lembrete.tipoManutencao);
+      final meta = calcularProximaMeta(
+        lembrete: lembrete,
+        kmReferencia: referencia?.kmNaData ?? 0,
+        dataReferencia: referencia?.dataRealizada ?? hoje,
+      );
+      final metaKm = meta.metaKm;
+      final metaData = meta.metaData;
+
+      // The form accepts 0 as interval, which would divide by zero.
+      double used(int left, int interval) => interval <= 0 ? 1 : 1 - left / interval;
+
+      final kmLeft = metaKm == null ? null : metaKm - kmAtual;
+      final daysLeft = metaData == null
+          ? null
+          : DateTime.utc(metaData.year, metaData.month, metaData.day)
+              .difference(DateTime.utc(hoje.year, hoje.month, hoje.day))
+              .inDays;
+      final kmUsed = kmLeft == null ? null : used(kmLeft, lembrete.intervaloKm!);
+      final daysUsed = daysLeft == null ? null : used(daysLeft, lembrete.intervaloDias!);
+      final kmDays = kmLeft == null ? double.infinity : kmLeft / _kmPerDay;
+      final dateDays = daysLeft?.toDouble() ?? double.infinity;
+      final kmFirst = kmDays <= dateDays;
+
+      return (
+        lembrete: lembrete,
+        status: calcularStatus(lembrete: lembrete, meta: meta, kmAtual: kmAtual, hoje: hoje),
+        progress: ((kmFirst ? kmUsed : daysUsed) ?? 0).clamp(0.0, 1.0).toDouble(),
+        estimatedDays: kmFirst ? kmDays : dateDays,
+        remaining: kmFirst
+            ? (kmLeft == null ? '' : _remainingText(kmLeft, formatKm(kmLeft.abs())))
+            : _remainingText(daysLeft!, _daysText(daysLeft.abs())),
+        target: [
+          if (metaKm != null) formatKm(metaKm),
+          if (metaData != null) formatDate(metaData),
+        ].join(' ou '),
+      );
+    }).toList();
+    return summaries
+      ..sort((a, b) {
+        final byStatus = b.status.index.compareTo(a.status.index);
+        return byStatus != 0 ? byStatus : a.estimatedDays.compareTo(b.estimatedDays);
+      });
+  }
+
+  static String _remainingText(int left, String amount) {
+    if (left == 0) return 'vence agora';
+    if (left < 0) return 'venceu há $amount';
+    return left == 1 ? 'falta $amount' : 'faltam $amount';
+  }
+
+  static String _daysText(int days) {
+    if (days >= 60) return '${days ~/ 30} meses';
+    return days == 1 ? '1 dia' : '$days dias';
   }
 
   /// Próximos avisos depois de `agora`, sempre às 9h: o primeiro cai no dia

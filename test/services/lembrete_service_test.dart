@@ -213,4 +213,75 @@ void main() {
       expect(avisos, [DateTime(2026, 3, 11, 9), DateTime(2026, 3, 12, 9)]);
     });
   });
+
+  test('summarize ordena por urgência e descreve quanto falta', () {
+    LembreteManutencao lembrete(String id, TipoManutencao tipo, {int? km, int? dias}) =>
+        LembreteManutencao(
+          id: id,
+          veiculoId: 'v1',
+          tipoManutencao: tipo,
+          intervaloKm: km,
+          intervaloDias: dias,
+          antecedenciaKm: 500,
+          antecedenciaDias: 15,
+          intervaloRepeticaoDias: 3,
+          ativo: true,
+        );
+    final hoje = DateTime(2026, 12, 30, 15);
+
+    final result = LembreteService.summarize(
+      lembretes: [
+        lembrete('ok', TipoManutencao.revisao, km: 20000),
+        lembrete('days', TipoManutencao.bateria, dias: 1),
+        lembrete('late', TipoManutencao.trocaOleo, km: 10000),
+        lembrete('zero', TipoManutencao.palhetas, km: 0),
+      ],
+      manutencoes: const [],
+      kmAtual: 10240,
+      hoje: hoje,
+    );
+
+    expect(result.map((r) => r.lembrete.id).toSet(), {'ok', 'days', 'late', 'zero'});
+    expect(result.last.lembrete.id, 'ok');
+    expect(result.last.remaining, 'faltam 9.760 km');
+    expect(result.last.progress, closeTo(0.512, 0.001));
+    expect(result[2].remaining, 'falta 1 dia');
+    final late = result.firstWhere((r) => r.lembrete.id == 'late');
+    expect(late.status, StatusLembrete.vencido);
+    expect(late.remaining, 'venceu há 240 km');
+    expect(late.progress, 1);
+  });
+
+  test('summarize põe primeiro o que vence antes, mesmo com menos progresso', () {
+    LembreteManutencao lembrete(String id, int dias) => LembreteManutencao(
+          id: id,
+          veiculoId: 'v1',
+          tipoManutencao: id == 'battery' ? TipoManutencao.bateria : TipoManutencao.revisao,
+          intervaloDias: dias,
+          antecedenciaKm: 0,
+          antecedenciaDias: 0,
+          intervaloRepeticaoDias: 3,
+          ativo: true,
+        );
+    final hoje = DateTime(2026, 12, 30);
+    Manutencao feita(TipoManutencao tipo, int diasAtras) => Manutencao(
+          id: '',
+          veiculoId: 'v1',
+          tipo: tipo,
+          dataRealizada: hoje.subtract(Duration(days: diasAtras)),
+          kmNaData: 0,
+          custo: 0,
+          oficina: '',
+          observacoes: '',
+        );
+
+    final result = LembreteService.summarize(
+      lembretes: [lembrete('battery', 540), lembrete('review', 180)],
+      manutencoes: [feita(TipoManutencao.bateria, 230), feita(TipoManutencao.revisao, 50)],
+      kmAtual: 0,
+      hoje: hoje,
+    );
+
+    expect(result.map((r) => r.lembrete.id), ['review', 'battery']);
+  });
 }

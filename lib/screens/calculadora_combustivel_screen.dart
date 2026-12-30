@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../services/calculadora_combustivel_service.dart';
-import '../theme/app_theme.dart';
+import '../utils/formatters.dart';
 
 enum _ModoCalculo { direto, orcamento }
 
@@ -69,12 +69,11 @@ class _CalculadoraCombustivelScreenState
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          texto.toUpperCase(),
+          texto,
           style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1,
-            color: Colors.grey.shade600,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         ?acao,
@@ -114,7 +113,7 @@ class _CalculadoraCombustivelScreenState
                 child: Text(
                   text,
                   style: TextStyle(
-                    fontSize: compacto ? 8 : 10,
+                    fontSize: compacto ? 10 : 12,
                     fontWeight: FontWeight.bold,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -183,7 +182,7 @@ class _CalculadoraCombustivelScreenState
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
           children: [
             Container(
               padding: const EdgeInsets.all(4),
@@ -221,7 +220,7 @@ class _CalculadoraCombustivelScreenState
                             .toStringAsFixed(1),
                       ),
                       child: Text(
-                        'Usar ${widget.consumoSugerido!.toStringAsFixed(1)} km/L',
+                        'Usar ${formatNumber(widget.consumoSugerido!, decimals: 1)} km/L',
                       ),
                     )
                   : null,
@@ -235,18 +234,17 @@ class _CalculadoraCombustivelScreenState
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 suffixText: 'km/L',
-                hintText: 'Ex: 12.5',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(32)),
-                  borderSide: BorderSide.none,
-                ),
+                hintText: 'Ex: 12,5',
               ),
             ),
             if (widget.consumoSugerido != null) ...[
               const SizedBox(height: 4),
               Text(
-                'Média registrada do veículo: ${widget.consumoSugerido!.toStringAsFixed(1)} km/L',
-                style: const TextStyle(fontSize: 11, color: Colors.redAccent),
+                'Média registrada do veículo: ${formatNumber(widget.consumoSugerido!, decimals: 1)} km/L',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
             const SizedBox(height: 12),
@@ -293,11 +291,11 @@ class _CalculadoraCombustivelScreenState
                 linhas: [
                   (
                     'Litros necessários',
-                    '${resultadoDireto.litros.toStringAsFixed(2)} L',
+                    '${formatNumber(resultadoDireto.litros, decimals: 2)} L',
                   ),
                   (
                     'Valor total',
-                    'R\$ ${resultadoDireto.valorTotal.toStringAsFixed(2)}',
+                    formatCurrency(resultadoDireto.valorTotal),
                   ),
                 ],
               ),
@@ -308,11 +306,11 @@ class _CalculadoraCombustivelScreenState
                 linhas: [
                   (
                     'Litros comprados',
-                    '${resultadoOrcamento.litros.toStringAsFixed(2)} L',
+                    '${formatNumber(resultadoOrcamento.litros, decimals: 2)} L',
                   ),
                   (
                     'Distância alcançável',
-                    '${resultadoOrcamento.kmAlcancaveis.toStringAsFixed(0)} km',
+                    formatKm(resultadoOrcamento.kmAlcancaveis),
                   ),
                 ],
               ),
